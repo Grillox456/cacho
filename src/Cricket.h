@@ -16,30 +16,110 @@ public:
 
     std::string getNombreEstudiante() {return nombreEstudiante;}
 
-    int jugar(const std::map<std::string, Marcador>& /*marcadores*/,
+    int jugar(const std::map<std::string, Marcador>& marcadores,
               const std::vector<Actuacion>& actuacionesPosibles,
-              const std::vector<int>& /*dados*/,
-              const Anotacion& /*resultadoPrevio*/) override {
-        // grande de mano GANAR
+              const std::vector<int>& dados,
+              const Anotacion& resultadoPrevio) override {
+                
+        // grande de mano GANAR y cualquier jugada de mano asi toda pro
         for (size_t i = 0; i < actuacionesPosibles.size(); ++i) {
             if (actuacionesPosibles[i].accion == "dormida") {return i;}}
 
-        // 2. Si hay una opción para anotar una jugada de alto valor (>= 30 pts) de manera directa
+        
         for (size_t i = 0; i < actuacionesPosibles.size(); ++i) {
             if (actuacionesPosibles[i].accion == "anotar" && 
-                actuacionesPosibles[i].anotacion.puntos >= 30) {
+                (actuacionesPosibles[i].anotacion.juego == "full" 
+                || actuacionesPosibles[i].anotacion.juego == "escalera" 
+                || actuacionesPosibles[i].anotacion.juego == "poker")) {
                 return i;
             }
         }
 
-        // 3. De lo contrario, por defecto volver a lanzar dados (generalmente la primera opción de lanzamiento)
+        int conteo[7] = {0, 0, 0, 0, 0, 0, 0};
+        for (size_t i = 0; i < dados.size(); ++i) 
+        {
+            conteo[dados[i]]++;
+        }
+
+        int max = 0;
+        int dadowin = 0;
+        for (int i = 1; i < 7; ++i) 
+        {
+            if (conteo[i] > max) 
+            {
+                max = conteo[i];
+                dadowin = i;
+            }
+        }
+
+        std::vector<int> Relanzar;
+        for (size_t i = 0; i < dados.size(); ++i) {
+            if (dados[i] != dadowin) {
+                Relanzar.push_back(i);
+            }
+        }
+
         for (size_t i = 0; i < actuacionesPosibles.size(); ++i) {
-            if (actuacionesPosibles[i].accion == "lanzar") {
+            if (actuacionesPosibles[i].accion == "lanzar" && 
+                actuacionesPosibles[i].indiceDados == Relanzar) {
                 return i;
             }
         }
 
-        // 4. Retorno de emergencia (último elemento disponible)
+        //SENAS
+        for (size_t i = 0; i < actuacionesPosibles.size(); ++i) {
+            if (actuacionesPosibles[i].accion == "anotar" 
+                && actuacionesPosibles[i].anotacion.juego == "senas" 
+                && actuacionesPosibles[i].anotacion.puntos >= 24) {
+                return i;
+            }
+        }
+
+        //QUINAS
+        for (size_t i = 0; i < actuacionesPosibles.size(); ++i) {
+            if (actuacionesPosibles[i].accion == "anotar" 
+                && actuacionesPosibles[i].anotacion.juego == "quinas" 
+                && actuacionesPosibles[i].anotacion.puntos >= 15) {
+                return i;
+            }
+        }
+
+        //CUADRAS
+        for (size_t i = 0; i < actuacionesPosibles.size(); ++i) {
+            if (actuacionesPosibles[i].accion == "anotar" 
+                && actuacionesPosibles[i].anotacion.juego == "cuadras" 
+                && actuacionesPosibles[i].anotacion.puntos >= 12) {
+                return i;
+            }
+        }
+
+        //TRENES
+        for (size_t i = 0; i < actuacionesPosibles.size(); ++i) {
+            if (actuacionesPosibles[i].accion == "anotar" 
+                && actuacionesPosibles[i].anotacion.juego == "trenes" 
+                && actuacionesPosibles[i].anotacion.puntos >= 9) {
+                return i;
+            }
+        }
+
+        //TONTOS
+        for (size_t i = 0; i < actuacionesPosibles.size(); ++i) {
+            if (actuacionesPosibles[i].accion == "anotar" 
+                && actuacionesPosibles[i].anotacion.juego == "tontos" 
+                && actuacionesPosibles[i].anotacion.puntos >= 6) {
+                return i;
+            }
+        }
+
+        //BALAS
+        for (size_t i = 0; i < actuacionesPosibles.size(); ++i) {
+            if (actuacionesPosibles[i].accion == "anotar" 
+                && actuacionesPosibles[i].anotacion.juego == "balas" 
+                && actuacionesPosibles[i].anotacion.puntos >= 3) {
+                return i;
+            }
+        }
+
         return actuacionesPosibles.size() - 1;
     }
 };
